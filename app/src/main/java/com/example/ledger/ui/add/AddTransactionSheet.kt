@@ -56,21 +56,25 @@ fun AddTransactionSheet(
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) {
-            scope.launch {
-                isListening = true
-                val manager = SpeechRecognizerManager(context)
-                val text = manager.listen()
-                isListening = false
-                if (text != null) {
-                    val result = VoiceInputParser.parse(text)
-                    result.amount?.let { amount = it.toPlainString() }
-                    result.description?.let { note = it }
-                    result.categoryKeyword?.let { kw ->
-                        selectedCategory = categories.firstOrNull { it.name == kw }
-                    }
-                    voiceText = text
+        if (granted) startVoiceRecognition()
+    }
+
+    fun startVoiceRecognition() {
+        scope.launch {
+            isListening = true
+            val manager = SpeechRecognizerManager(context)
+            val text = manager.listen()
+            isListening = false
+            if (text != null) {
+                val result = VoiceInputParser.parse(text)
+                result.amount?.let { amount = it.toPlainString() }
+                result.description?.let { desc ->
+                    if (desc != text) note = desc
                 }
+                result.categoryKeyword?.let { kw ->
+                    selectedCategory = categories.firstOrNull { it.name == kw }
+                }
+                voiceText = text
             }
         }
     }
@@ -97,23 +101,7 @@ fun AddTransactionSheet(
                 if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
                     == PackageManager.PERMISSION_GRANTED
                 ) {
-                    scope.launch {
-                        isListening = true
-                        val manager = SpeechRecognizerManager(context)
-                        val text = manager.listen()
-                        isListening = false
-                        if (text != null) {
-                            val result = VoiceInputParser.parse(text)
-                            result.amount?.let { amount = it.toPlainString() }
-                            result.categoryKeyword?.let { kw ->
-                                selectedCategory = categories.firstOrNull { it.name == kw }
-                            }
-                            if (result.description != null && result.description != text) {
-                                note = result.description
-                            }
-                            voiceText = text
-                        }
-                    }
+                    startVoiceRecognition()
                 } else {
                     permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }
@@ -135,7 +123,7 @@ fun AddTransactionSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    "识别: "$txt"",
+                    "识别: \"$txt\"",
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(8.dp),
                     color = MaterialTheme.colorScheme.onSecondaryContainer
