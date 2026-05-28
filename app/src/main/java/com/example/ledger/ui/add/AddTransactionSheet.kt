@@ -1,20 +1,30 @@
 package com.example.ledger.ui.add
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.ledger.domain.model.Category
 import com.example.ledger.domain.model.TransactionType
 import com.example.ledger.ui.components.CategoryGrid
+import com.example.ledger.voice.SpeechRecognizerManager
+import com.example.ledger.voice.VoiceInputParser
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -25,11 +35,15 @@ fun AddTransactionSheet(
     onDismiss: () -> Unit,
     viewModel: AddTransactionViewModel = hiltViewModel()
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var amount by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<Category?>(null) }
     var note by remember { mutableStateOf("") }
     var selectedDate by remember { mutableStateOf(System.currentTimeMillis()) }
     var showDatePicker by remember { mutableStateOf(false) }
+    var isListening by remember { mutableStateOf(false) }
+    var voiceText by remember { mutableStateOf<String?>(null) }
 
     val expenseCategories by viewModel.expenseCategories.collectAsState()
     val incomeCategories by viewModel.incomeCategories.collectAsState()
@@ -38,15 +52,97 @@ fun AddTransactionSheet(
 
     val categories = if (currentType == TransactionType.EXPENSE) expenseCategories else incomeCategories
 
+    // 录音权限
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            scope.launch {
+                isListening = true
+                val manager = SpeechRecognizerManager(context)
+                val text = manager.listen()
+                isListening = false
+                if (text != null) {
+                    val result = VoiceInputParser.parse(text)
+                    result.amount?.let { amount = it.toPlainString() }
+                    result.description?.let { note = it }
+                    result.categoryKeyword?.let { kw ->
+                        selectedCategory = categories.firstOrNull { it.name == kw }
+                    }
+                    voiceText = text
+                }
+            }
+        }
+    }
+
     LaunchedEffect(saved) { if (saved) onDismiss() }
 
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)
     ) {
-        // 标题行
-        Text("记一笔", style = MaterialTheme.typography.headlineMedium)
+        // 标题行 + 语音按钮
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("记一笔", style = MaterialTheme.typography.headlineMedium)
 
-        Spacer(modifier = Modifier.height(12.dp))
+            if (isListening) {
+                CircularProgressIndicator(modifier = Modifier.size(24.dp),
+                    strokeWidth = 2.dp)
+            }
+
+            IconButton(onClick = {
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
+                    == PackageManager.PERMISSION_GRANTED
+                ) {
+                    scope.launch {
+                        isListening = true
+                        val manager = SpeechRecognizerManager(context)
+                        val text = manager.listen()
+                        isListening = false
+                        if (text != null) {
+                            val result = VoiceInputParser.parse(text)
+                            result.amount?.let { amount = it.toPlainString() }
+                            result.categoryKeyword?.let { kw ->
+                                selectedCategory = categories.firstOrNull { it.name == kw }
+                            }
+                            if (result.description != null && result.description != text) {
+                                note = result.description
+                            }
+                            voiceText = text
+                        }
+                    }
+                } else {
+                    permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                }
+            }) {
+                Icon(
+                    Icons.Filled.Mic,
+                    contentDescription = "语音记账",
+                    tint = if (isListening) MaterialTheme.colorScheme.primary
+                           else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        // 语音识别结果提示
+        voiceText?.let { txt ->
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = MaterialTheme.shapes.extraSmall,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    "识别: "$txt"",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(8.dp),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
         // 收支类型切换
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -70,10 +166,10 @@ fun AddTransactionSheet(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // 金额输入（大字）
+        // 金额输入
         OutlinedTextField(
             value = amount,
-            onValueChange = { amount = it },
+            onValueChange = { amount = it; voiceText = null },
             placeholder = { Text("0.00", style = MaterialTheme.typography.headlineMedium) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             prefix = { Text("¥ ", style = MaterialTheme.typography.headlineMedium) },
@@ -84,40 +180,36 @@ fun AddTransactionSheet(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // 日期选择行
+        // 日期
         val dateStr = Instant.ofEpochMilli(selectedDate).atZone(ZoneId.systemDefault())
             .format(DateTimeFormatter.ofPattern("M月d日 EEEE"))
         TextButton(
             onClick = { showDatePicker = true },
             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
         ) {
-            Icon(Icons.Filled.CalendarToday, contentDescription = null,
-                modifier = Modifier.size(16.dp))
+            Icon(Icons.Filled.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
             Text(dateStr, style = MaterialTheme.typography.bodySmall)
         }
 
         if (showDatePicker) {
-            val datePickerState = rememberDatePickerState(initialSelectedDateMillis = selectedDate)
+            val state = rememberDatePickerState(initialSelectedDateMillis = selectedDate)
             DatePickerDialog(
                 onDismissRequest = { showDatePicker = false },
                 confirmButton = {
                     TextButton(onClick = {
-                        datePickerState.selectedDateMillis?.let { selectedDate = it }
+                        state.selectedDateMillis?.let { selectedDate = it }
                         showDatePicker = false
                     }) { Text("确定") }
                 },
                 dismissButton = {
                     TextButton(onClick = { showDatePicker = false }) { Text("取消") }
                 }
-            ) {
-                DatePicker(state = datePickerState)
-            }
+            ) { DatePicker(state = state) }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 分类选择
         Text("选择分类", style = MaterialTheme.typography.titleSmall)
 
         CategoryGrid(
@@ -126,10 +218,9 @@ fun AddTransactionSheet(
             onSelect = { selectedCategory = it }
         )
 
-        // 备注
         OutlinedTextField(
             value = note,
-            onValueChange = { note = it },
+            onValueChange = { note = it; voiceText = null },
             placeholder = { Text("添加备注...") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
