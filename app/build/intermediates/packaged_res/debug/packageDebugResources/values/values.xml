@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">记账</string>
+    <string name="notification_service_label">记账通知监听</string>
+    <style name="Theme.Ledger" parent="android:Theme.Material.Light.NoActionBar"/>
+</resources>
