@@ -48,7 +48,7 @@ public final class CategoryDao_Impl implements CategoryDao {
       @Override
       @NonNull
       protected String createQuery() {
-        return "INSERT OR REPLACE INTO `categories` (`id`,`name`,`icon`,`color`,`type`,`parentId`) VALUES (nullif(?, 0),?,?,?,?,?)";
+        return "INSERT OR REPLACE INTO `categories` (`id`,`name`,`icon`,`color`,`type`,`parent_id`) VALUES (nullif(?, 0),?,?,?,?,?)";
       }
 
       @Override
@@ -83,7 +83,7 @@ public final class CategoryDao_Impl implements CategoryDao {
       @Override
       @NonNull
       protected String createQuery() {
-        return "UPDATE OR ABORT `categories` SET `id` = ?,`name` = ?,`icon` = ?,`color` = ?,`type` = ?,`parentId` = ? WHERE `id` = ?";
+        return "UPDATE OR ABORT `categories` SET `id` = ?,`name` = ?,`icon` = ?,`color` = ?,`type` = ?,`parent_id` = ? WHERE `id` = ?";
       }
 
       @Override
@@ -197,7 +197,7 @@ public final class CategoryDao_Impl implements CategoryDao {
           final int _cursorIndexOfIcon = CursorUtil.getColumnIndexOrThrow(_cursor, "icon");
           final int _cursorIndexOfColor = CursorUtil.getColumnIndexOrThrow(_cursor, "color");
           final int _cursorIndexOfType = CursorUtil.getColumnIndexOrThrow(_cursor, "type");
-          final int _cursorIndexOfParentId = CursorUtil.getColumnIndexOrThrow(_cursor, "parentId");
+          final int _cursorIndexOfParentId = CursorUtil.getColumnIndexOrThrow(_cursor, "parent_id");
           final List<CategoryEntity> _result = new ArrayList<CategoryEntity>(_cursor.getCount());
           while (_cursor.moveToNext()) {
             final CategoryEntity _item;
@@ -248,7 +248,7 @@ public final class CategoryDao_Impl implements CategoryDao {
           final int _cursorIndexOfIcon = CursorUtil.getColumnIndexOrThrow(_cursor, "icon");
           final int _cursorIndexOfColor = CursorUtil.getColumnIndexOrThrow(_cursor, "color");
           final int _cursorIndexOfType = CursorUtil.getColumnIndexOrThrow(_cursor, "type");
-          final int _cursorIndexOfParentId = CursorUtil.getColumnIndexOrThrow(_cursor, "parentId");
+          final int _cursorIndexOfParentId = CursorUtil.getColumnIndexOrThrow(_cursor, "parent_id");
           final List<CategoryEntity> _result = new ArrayList<CategoryEntity>(_cursor.getCount());
           while (_cursor.moveToNext()) {
             final CategoryEntity _item;
@@ -302,7 +302,7 @@ public final class CategoryDao_Impl implements CategoryDao {
           final int _cursorIndexOfIcon = CursorUtil.getColumnIndexOrThrow(_cursor, "icon");
           final int _cursorIndexOfColor = CursorUtil.getColumnIndexOrThrow(_cursor, "color");
           final int _cursorIndexOfType = CursorUtil.getColumnIndexOrThrow(_cursor, "type");
-          final int _cursorIndexOfParentId = CursorUtil.getColumnIndexOrThrow(_cursor, "parentId");
+          final int _cursorIndexOfParentId = CursorUtil.getColumnIndexOrThrow(_cursor, "parent_id");
           final CategoryEntity _result;
           if (_cursor.moveToFirst()) {
             final long _tmpId;

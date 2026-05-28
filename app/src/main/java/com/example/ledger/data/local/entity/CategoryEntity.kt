@@ -1,5 +1,6 @@
 package com.example.ledger.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.example.ledger.domain.model.TransactionType
