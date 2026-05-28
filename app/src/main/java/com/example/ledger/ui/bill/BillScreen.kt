@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.ledger.ui.add.AddTransactionSheet
+import com.example.ledger.ui.components.BudgetRing
 import com.example.ledger.ui.components.TransactionItem
 import java.math.BigDecimal
 import java.text.NumberFormat
@@ -40,20 +41,13 @@ fun BillScreen(viewModel: BillViewModel = hiltViewModel()) {
             contentPadding = PaddingValues(bottom = 80.dp)
         ) {
             item {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-                ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Text("本月支出", style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            fmt.format(uiState.monthlyExpense),
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    val budgetAmount = viewModel.budget.collectAsState().value ?: BigDecimal.ZERO
+                    BudgetRing(
+                        spent = uiState.monthlyExpense,
+                        budget = budgetAmount,
+                        modifier = Modifier.padding(24.dp)
+                    )
                 }
             }
 

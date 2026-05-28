@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ledger.domain.model.Category
 import com.example.ledger.domain.model.Transaction
+import com.example.ledger.domain.repository.BudgetRepository
 import com.example.ledger.domain.repository.CategoryRepository
 import com.example.ledger.domain.repository.TransactionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,6 +23,7 @@ data class BillUiState(
 @HiltViewModel
 class BillViewModel @Inject constructor(
     private val transactionRepo: TransactionRepository,
+    private val budgetRepo: BudgetRepository,
     private val categoryRepo: CategoryRepository
 ) : ViewModel() {
 
@@ -30,6 +32,9 @@ class BillViewModel @Inject constructor(
 
     private val _categoryMap = MutableStateFlow<Map<Long, Category>>(emptyMap())
     val categoryMap: StateFlow<Map<Long, Category>> = _categoryMap.asStateFlow()
+
+    private val _budget = MutableStateFlow<BigDecimal?>(null)
+    val budget: StateFlow<BigDecimal?> = _budget.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -56,6 +61,13 @@ class BillViewModel @Inject constructor(
                 }
                 BillUiState(transactionsByDate = grouped, monthlyExpense = total, isLoading = false)
             }.collect { state -> _uiState.value = state }
+        }
+        viewModelScope.launch {
+            val cal = Calendar.getInstance()
+            val month = cal.get(Calendar.MONTH) + 1
+            val year = cal.get(Calendar.YEAR)
+            val b = budgetRepo.getTotalBudget(month, year)
+            _budget.value = b?.amount
         }
     }
 
