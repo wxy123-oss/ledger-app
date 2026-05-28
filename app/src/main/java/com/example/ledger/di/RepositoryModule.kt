@@ -20,4 +20,7 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindBudgetRepo(impl: BudgetRepositoryImpl): BudgetRepository
+
+    @Binds @Singleton
+    abstract fun bindNotificationRuleRepo(impl: NotificationRuleRepositoryImpl): NotificationRuleRepository
 }
