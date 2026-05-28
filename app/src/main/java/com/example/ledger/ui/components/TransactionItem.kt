@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -12,8 +12,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ledger.domain.model.Transaction
 import com.example.ledger.domain.model.TransactionSource
+import com.example.ledger.domain.model.TransactionType
+import com.example.ledger.ui.theme.BudgetSafe
+import com.example.ledger.ui.theme.parseCategoryColor
+import java.math.BigDecimal
 import java.text.NumberFormat
-import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.*
 
 @Composable
@@ -21,35 +27,46 @@ fun TransactionItem(
     transaction: Transaction,
     categoryIcon: String?,
     categoryColor: String?,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val fmt = NumberFormat.getCurrencyInstance(Locale.CHINA)
-    val timeFmt = SimpleDateFormat("HH:mm", Locale.CHINA)
+    val catColor = remember(categoryColor) { parseCategoryColor(categoryColor, MaterialTheme.colorScheme.primary) }
 
-    Surface(
+    // 带星期的时间格式
+    val instant = Instant.ofEpochMilli(transaction.date)
+    val local = instant.atZone(ZoneId.systemDefault())
+    val timeStr = local.format(DateTimeFormatter.ofPattern("HH:mm"))
+    val weekdayStr = local.format(DateTimeFormatter.ofPattern("EEEE"))
+
+    val isExpense = transaction.type == TransactionType.EXPENSE
+    val amountColor = if (isExpense) MaterialTheme.colorScheme.error else BudgetSafe
+    val amountPrefix = if (isExpense) "-" else "+"
+
+    ElevatedCard(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        shape = MaterialTheme.shapes.medium,
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp)
     ) {
         Row(
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // 分类彩色图标背景
             Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.size(40.dp)
+                shape = MaterialTheme.shapes.extraSmall,
+                color = catColor.copy(alpha = 0.15f),
+                modifier = Modifier.size(44.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = iconMap[categoryIcon ?: ""] ?: Icons.Filled.MoreHoriz,
                         contentDescription = null,
-                        tint = try {
-                            Color(android.graphics.Color.parseColor(categoryColor))
-                        } catch (_: Exception) {
-                            MaterialTheme.colorScheme.primary
-                        },
-                        modifier = Modifier.size(24.dp)
+                        tint = catColor,
+                        modifier = Modifier.size(26.dp)
                     )
                 }
             }
@@ -58,18 +75,19 @@ fun TransactionItem(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(transaction.description, style = MaterialTheme.typography.bodyLarge)
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    "${timeFmt.format(Date(transaction.date))} · ${sourceLabel(transaction.source)}",
+                    "$timeStr  $weekdayStr  ${sourceLabel(transaction.source)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             Text(
-                text = if (transaction.type.name == "EXPENSE") "-${fmt.format(transaction.amount)}"
-                       else "+${fmt.format(transaction.amount)}",
+                text = "$amountPrefix${fmt.format(transaction.amount)}",
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.SemiBold,
+                color = amountColor
             )
         }
     }

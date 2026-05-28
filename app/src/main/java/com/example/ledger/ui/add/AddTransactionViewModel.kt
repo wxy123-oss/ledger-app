@@ -9,9 +9,7 @@ import com.example.ledger.domain.model.TransactionType
 import com.example.ledger.domain.repository.CategoryRepository
 import com.example.ledger.domain.repository.TransactionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import javax.inject.Inject
@@ -22,7 +20,17 @@ class AddTransactionViewModel @Inject constructor(
     private val categoryRepo: CategoryRepository
 ) : ViewModel() {
 
-    val categories: StateFlow<List<Category>> = categoryRepo.getByType(TransactionType.EXPENSE)
+    private val _type = MutableStateFlow(TransactionType.EXPENSE)
+    val type: StateFlow<TransactionType> = _type.asStateFlow()
+
+    val expenseCategories: StateFlow<List<Category>> = categoryRepo.getByType(TransactionType.EXPENSE)
+        .let { flow ->
+            val state = MutableStateFlow(emptyList<Category>())
+            viewModelScope.launch { flow.collect { state.value = it } }
+            state.asStateFlow()
+        }
+
+    val incomeCategories: StateFlow<List<Category>> = categoryRepo.getByType(TransactionType.INCOME)
         .let { flow ->
             val state = MutableStateFlow(emptyList<Category>())
             viewModelScope.launch { flow.collect { state.value = it } }
@@ -32,20 +40,20 @@ class AddTransactionViewModel @Inject constructor(
     private val _saved = MutableStateFlow(false)
     val saved: StateFlow<Boolean> = _saved.asStateFlow()
 
-    fun save(amount: String, category: Category, note: String) {
+    fun setType(t: TransactionType) { _type.value = t }
+
+    fun save(amount: String, category: Category, note: String, date: Long) {
         val parsedAmount = try {
             BigDecimal(amount)
-        } catch (_: NumberFormatException) {
-            return
-        }
+        } catch (_: NumberFormatException) { return }
 
         viewModelScope.launch {
             transactionRepo.addTransaction(
                 Transaction(
                     amount = parsedAmount,
-                    type = TransactionType.EXPENSE,
+                    type = _type.value,
                     description = category.name,
-                    date = System.currentTimeMillis(),
+                    date = date,
                     source = TransactionSource.MANUAL,
                     categoryId = category.id,
                     note = note.ifBlank { null }
