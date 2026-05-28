@@ -52,10 +52,10 @@ object VoiceInputParser {
         var result = 0.0
         var current = 0
         for (ch in numStr) {
-            when (ch) {
-                '十' -> { result += if (current == 0) 10.0 else current * 10.0; current = 0 }
-                '百' -> { result += if (current == 0) 100.0 else current * 100.0; current = 0 }
-                in chineseDigits -> current = chineseDigits[ch]!!
+            when {
+                ch == '十' -> { result += if (current == 0) 10.0 else current * 10.0; current = 0 }
+                ch == '百' -> { result += if (current == 0) 100.0 else current * 100.0; current = 0 }
+                ch.toString() in chineseDigits -> current = chineseDigits[ch.toString()]!!
             }
         }
         result += current

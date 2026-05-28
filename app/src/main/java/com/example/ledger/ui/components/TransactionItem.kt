@@ -42,7 +42,7 @@ fun TransactionItem(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = iconMap[categoryIcon] ?: Icons.Filled.MoreHoriz,
+                        imageVector = iconMap[categoryIcon ?: ""] ?: Icons.Filled.MoreHoriz,
                         contentDescription = null,
                         tint = try {
                             Color(android.graphics.Color.parseColor(categoryColor))

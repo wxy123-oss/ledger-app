@@ -52,7 +52,7 @@ public final class BudgetDao_Impl implements BudgetDao {
       @Override
       @NonNull
       protected String createQuery() {
-        return "INSERT OR REPLACE INTO `budgets` (`id`,`categoryId`,`amount`,`period`,`month`,`year`,`alertPercent`) VALUES (nullif(?, 0),?,?,?,?,?,?)";
+        return "INSERT OR REPLACE INTO `budgets` (`id`,`category_id`,`amount`,`period`,`month`,`year`,`alertPercent`) VALUES (nullif(?, 0),?,?,?,?,?,?)";
       }
 
       @Override
@@ -89,7 +89,7 @@ public final class BudgetDao_Impl implements BudgetDao {
       @Override
       @NonNull
       protected String createQuery() {
-        return "UPDATE OR ABORT `budgets` SET `id` = ?,`categoryId` = ?,`amount` = ?,`period` = ?,`month` = ?,`year` = ?,`alertPercent` = ? WHERE `id` = ?";
+        return "UPDATE OR ABORT `budgets` SET `id` = ?,`category_id` = ?,`amount` = ?,`period` = ?,`month` = ?,`year` = ?,`alertPercent` = ? WHERE `id` = ?";
       }
 
       @Override
@@ -181,7 +181,7 @@ public final class BudgetDao_Impl implements BudgetDao {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
           final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
-          final int _cursorIndexOfCategoryId = CursorUtil.getColumnIndexOrThrow(_cursor, "categoryId");
+          final int _cursorIndexOfCategoryId = CursorUtil.getColumnIndexOrThrow(_cursor, "category_id");
           final int _cursorIndexOfAmount = CursorUtil.getColumnIndexOrThrow(_cursor, "amount");
           final int _cursorIndexOfPeriod = CursorUtil.getColumnIndexOrThrow(_cursor, "period");
           final int _cursorIndexOfMonth = CursorUtil.getColumnIndexOrThrow(_cursor, "month");
@@ -246,6 +246,39 @@ public final class BudgetDao_Impl implements BudgetDao {
       public BudgetEntity call() throws Exception {
         final Cursor _cursor = DBUtil.query(__db, _statement, false, null);
         try {
+          final int _cursorIndexOfId = CursorUtil.getColumnIndexOrThrow(_cursor, "id");
+          final int _cursorIndexOfCategoryId = CursorUtil.getColumnIndexOrThrow(_cursor, "category_id");
+          final int _cursorIndexOfAmount = CursorUtil.getColumnIndexOrThrow(_cursor, "amount");
+          final int _cursorIndexOfPeriod = CursorUtil.getColumnIndexOrThrow(_cursor, "period");
+          final int _cursorIndexOfMonth = CursorUtil.getColumnIndexOrThrow(_cursor, "month");
+          final int _cursorIndexOfYear = CursorUtil.getColumnIndexOrThrow(_cursor, "year");
+          final int _cursorIndexOfAlertPercent = CursorUtil.getColumnIndexOrThrow(_cursor, "alertPercent");
+          final BudgetEntity _result;
+          if (_cursor.moveToFirst()) {
+            final long _tmpId;
+            _tmpId = _cursor.getLong(_cursorIndexOfId);
+            final Long _tmpCategoryId;
+            if (_cursor.isNull(_cursorIndexOfCategoryId)) {
+              _tmpCategoryId = null;
+            } else {
+              _tmpCategoryId = _cursor.getLong(_cursorIndexOfCategoryId);
+            }
+            final BigDecimal _tmpAmount;
+            final String _tmp;
+            _tmp = _cursor.getString(_cursorIndexOfAmount);
+            _tmpAmount = __converters.toBigDecimal(_tmp);
+            final BudgetPeriod _tmpPeriod;
+            _tmpPeriod = __BudgetPeriod_stringToEnum(_cursor.getString(_cursorIndexOfPeriod));
+            final int _tmpMonth;
+            _tmpMonth = _cursor.getInt(_cursorIndexOfMonth);
+            final int _tmpYear;
+            _tmpYear = _cursor.getInt(_cursorIndexOfYear);
+            final int _tmpAlertPercent;
+            _tmpAlertPercent = _cursor.getInt(_cursorIndexOfAlertPercent);
+            _result = new BudgetEntity(_tmpId,_tmpCategoryId,_tmpAmount,_tmpPeriod,_tmpMonth,_tmpYear,_tmpAlertPercent);
+          } else {
+            _result = null;
+          }
           return _result;
         } finally {
           _cursor.close();

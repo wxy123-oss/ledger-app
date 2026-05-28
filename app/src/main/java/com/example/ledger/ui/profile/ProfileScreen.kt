@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.ledger.ui.stats.StatsSection
 
 @Composable
@@ -81,11 +82,13 @@ fun ProfileScreen() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BudgetSettingSheet(onDismiss: () -> Unit) {
+fun BudgetSettingSheet(
+    onDismiss: () -> Unit,
+    viewModel: ProfileViewModel = hiltViewModel()
+) {
     var amount by remember { mutableStateOf("") }
     var showSuccess by remember { mutableStateOf(false) }
-
-    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     if (showSuccess) {
         AlertDialog(
@@ -122,7 +125,10 @@ fun BudgetSettingSheet(onDismiss: () -> Unit) {
         Button(
             onClick = {
                 if (amount.isNotBlank()) {
-                    showSuccess = true
+                    scope.launch {
+                        viewModel.saveBudget(amount)
+                        showSuccess = true
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth(),

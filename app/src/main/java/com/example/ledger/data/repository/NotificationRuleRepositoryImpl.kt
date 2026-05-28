@@ -21,8 +21,8 @@ class NotificationRuleRepositoryImpl @Inject constructor(
         dao.getAll().map { entities -> entities.map { it.toDomain() } }
 
     override suspend fun seedDefaults() {
-        val existing = dao.getAll()
-        if (existing.firstOrNull() != null) return
+        val existing = dao.getEnabled()
+        if (existing.isNotEmpty()) return
 
         val defaults = listOf(
             NotificationRuleEntity(

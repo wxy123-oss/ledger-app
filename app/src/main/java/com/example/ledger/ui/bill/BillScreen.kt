@@ -25,7 +25,6 @@ fun BillScreen(viewModel: BillViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsState()
     val categoryMap by viewModel.categoryMap.collectAsState()
     var showAddSheet by remember { mutableStateOf(false) }
-    val fmt = NumberFormat.getCurrencyInstance(Locale.CHINA)
 
     Scaffold(
         floatingActionButton = {

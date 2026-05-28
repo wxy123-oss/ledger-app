@@ -11,5 +11,5 @@ data class CategoryEntity(
     val icon: String,
     val color: String,
     val type: TransactionType,
-    val parentId: Long? = null
+    @ColumnInfo(name = "parent_id") val parentId: Long? = null
 )
