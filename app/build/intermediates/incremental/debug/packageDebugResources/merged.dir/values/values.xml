@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">记账</string>
     <string name="notification_service_label">记账通知监听</string>
-    <style name="Theme.Ledger" parent="android:Theme.Material.Light.NoActionBar"/>
+    <style name="Theme.Ledger" parent="android:Theme.Material3.Light.NoActionBar"/>
 </resources>

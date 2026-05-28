@@ -55,19 +55,19 @@ private val LightColorScheme = lightColorScheme(
 
 // ── 深色主题 ──
 private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFFFFB77D), onPrimary = Color(0xFF3E2000),
-    primaryContainer = Color(0xFF7A4A20), onPrimaryContainer = Color(0xFFFFE8D6),
-    secondary = Color(0xFFC1CFAE), onSecondary = Color(0xFF2D3719),
-    secondaryContainer = Color(0xFF434F2E), onSecondaryContainer = Color(0xFFEFF2E8),
-    tertiary = Color(0xFFE8B0A4), onTertiary = Color(0xFF410200),
-    tertiaryContainer = Color(0xFF6B3329), onTertiaryContainer = Color(0xFFFFDAD3),
-    error = Color(0xFFFFB4AB), onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
+    primary = Color(0xFFFFB77D.toInt()), onPrimary = Color(0xFF3E2000.toInt()),
+    primaryContainer = Color(0xFF7A4A20.toInt()), onPrimaryContainer = Color(0xFFFFE8D6.toInt()),
+    secondary = Color(0xFFC1CFAE.toInt()), onSecondary = Color(0xFF2D3719.toInt()),
+    secondaryContainer = Color(0xFF434F2E.toInt()), onSecondaryContainer = Color(0xFFEFF2E8.toInt()),
+    tertiary = Color(0xFFE8B0A4.toInt()), onTertiary = Color(0xFF410200.toInt()),
+    tertiaryContainer = Color(0xFF6B3329.toInt()), onTertiaryContainer = Color(0xFFFFDAD3.toInt()),
+    error = Color(0xFFFFB4AB.toInt()), onError = Color(0xFF690005.toInt()),
+    errorContainer = Color(0xFF93000A.toInt()), onErrorContainer = Color(0xFFFFDAD6.toInt()),
     background = DarkBackground, onBackground = DarkOnBackground,
     surface = DarkSurface, onSurface = DarkOnSurface,
     surfaceVariant = DarkSurfaceVariant, onSurfaceVariant = DarkOnSurfaceVariant,
-    outline = Color(0xFF8A8078), outlineVariant = Color(0xFF4A4540),
-    surfaceTint = Color(0xFFFFB77D)
+    outline = Color(0xFF8A8078.toInt()), outlineVariant = Color(0xFF4A4540.toInt()),
+    surfaceTint = Color(0xFFFFB77D.toInt())
 )
 
 @Composable
@@ -87,6 +87,4 @@ fun LedgerTheme(
     }
 }
 
-// Kotlin 兼容：Color 的扩展引用
-private fun Color(value: ULong): androidx.compose.ui.graphics.Color =
-    androidx.compose.ui.graphics.Color(value)
+

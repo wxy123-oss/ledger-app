@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.ledger.ui.stats.StatsSection
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileScreen() {
@@ -39,7 +38,7 @@ fun ProfileScreen() {
             ElevatedCard(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                 shape = MaterialTheme.shapes.medium,
-                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column {
                     Text("设置",
@@ -65,7 +64,7 @@ fun ProfileScreen() {
             ElevatedCard(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                 shape = MaterialTheme.shapes.medium,
-                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column {
                     SettingsItem(
@@ -96,7 +95,7 @@ fun ProfileScreen() {
             ElevatedCard(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                 shape = MaterialTheme.shapes.medium,
-                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp)
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(20.dp),

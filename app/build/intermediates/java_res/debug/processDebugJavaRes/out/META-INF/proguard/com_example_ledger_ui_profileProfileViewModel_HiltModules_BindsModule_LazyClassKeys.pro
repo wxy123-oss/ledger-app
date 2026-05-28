@@ -1,0 +1,5 @@
+-keep,allowobfuscation,allowshrinking class com.example.ledger.ui.add.AddTransactionViewModel
+-keep,allowobfuscation,allowshrinking class com.example.ledger.ui.add.AddTransactionViewModel
+-keep,allowobfuscation,allowshrinking class com.example.ledger.ui.bill.BillViewModel
+-keep,allowobfuscation,allowshrinking class com.example.ledger.ui.bill.BillViewModel
+-keep,allowobfuscation,allowshrinking class com.example.ledger.ui.profile.ProfileViewModel

@@ -63,7 +63,7 @@ fun BudgetRing(
             .fillMaxWidth()
             .padding(horizontal = 40.dp),
         shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Box(
             modifier = Modifier.padding(24.dp),

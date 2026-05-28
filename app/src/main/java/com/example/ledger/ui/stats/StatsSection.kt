@@ -30,7 +30,7 @@ fun StatsSection(viewModel: StatsViewModel = hiltViewModel()) {
             .fillMaxWidth()
             .padding(12.dp),
         shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text("本月分类支出",
@@ -96,7 +96,7 @@ fun StatsSection(viewModel: StatsViewModel = hiltViewModel()) {
                     fontWeight = FontWeight.Medium)
                 Spacer(modifier = Modifier.height(12.dp))
 
-                val maxAmount = uiState.monthlyTrends.maxOrNull()!!
+                val maxAmount = uiState.monthlyTrends.maxOrNull() ?: BigDecimal.ZERO
                 val maxValue = maxAmount.toDouble().coerceAtLeast(1.0)
                 val now = LocalDate.now()
 
