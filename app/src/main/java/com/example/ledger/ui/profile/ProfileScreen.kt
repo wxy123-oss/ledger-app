@@ -19,7 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.ledger.ui.stats.StatsSection
-import com.example.ledger.ui.theme.LocalDarkTheme
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.launch
 
 @Composable
@@ -158,7 +158,7 @@ fun BudgetSettingSheet(
                 modifier = Modifier.fillMaxWidth().padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(Icons.Filled.CheckCircle, contentDescription = null,
+                Icon(Icons.Filled.Check, contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
                 Spacer(modifier = Modifier.height(12.dp))
                 Text("预算已设置", style = MaterialTheme.typography.titleMedium)
