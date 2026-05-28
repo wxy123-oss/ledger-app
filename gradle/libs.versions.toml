@@ -2,7 +2,6 @@
 agp = "8.7.3"
 kotlin = "2.1.0"
 compose-bom = "2025.01.01"
-compose-compiler = "1.5.15"
 hilt = "2.53.1"
 hilt-navigation-compose = "1.2.0"
 room = "2.6.1"
