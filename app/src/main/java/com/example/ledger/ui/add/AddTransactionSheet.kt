@@ -52,13 +52,7 @@ fun AddTransactionSheet(
 
     val categories = if (currentType == TransactionType.EXPENSE) expenseCategories else incomeCategories
 
-    // 录音权限
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) startVoiceRecognition()
-    }
-
+    // 语音识别
     fun startVoiceRecognition() {
         scope.launch {
             isListening = true
@@ -77,6 +71,12 @@ fun AddTransactionSheet(
                 voiceText = text
             }
         }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) startVoiceRecognition()
     }
 
     LaunchedEffect(saved) { if (saved) onDismiss() }
