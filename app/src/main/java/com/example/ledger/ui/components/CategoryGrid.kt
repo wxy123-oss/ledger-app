@@ -49,8 +49,9 @@ fun CategoryGrid(
     ) {
         items(categories, key = { it.id }) { category ->
             val isSelected = category.id == selectedId
-            val catColor = remember(category.color) {
-                parseCategoryColor(category.color, MaterialTheme.colorScheme.primary)
+            val primaryColor = MaterialTheme.colorScheme.primary
+            val catColor = remember(category.color, primaryColor) {
+                parseCategoryColor(category.color, primaryColor)
             }
 
             val bgColor by animateColorAsState(

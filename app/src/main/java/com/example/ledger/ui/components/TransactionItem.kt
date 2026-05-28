@@ -31,7 +31,8 @@ fun TransactionItem(
     modifier: Modifier = Modifier
 ) {
     val fmt = NumberFormat.getCurrencyInstance(Locale.CHINA)
-    val catColor = remember(categoryColor) { parseCategoryColor(categoryColor, MaterialTheme.colorScheme.primary) }
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val catColor = remember(categoryColor, primaryColor) { parseCategoryColor(categoryColor, primaryColor) }
 
     // 带星期的时间格式
     val instant = Instant.ofEpochMilli(transaction.date)

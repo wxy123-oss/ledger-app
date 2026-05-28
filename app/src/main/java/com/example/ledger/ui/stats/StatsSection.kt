@@ -51,8 +51,9 @@ fun StatsSection(viewModel: StatsViewModel = hiltViewModel()) {
                     .let { BigDecimal.valueOf(it) }
 
                 uiState.categoryStats.forEach { stat ->
-                    val catColor = remember(stat.category.color) {
-                        parseCategoryColor(stat.category.color, MaterialTheme.colorScheme.primary)
+                    val primaryColor = MaterialTheme.colorScheme.primary
+                    val catColor = remember(stat.category.color, primaryColor) {
+                        parseCategoryColor(stat.category.color, primaryColor)
                     }
                     val progress = (stat.amount.toDouble() / total.toDouble().coerceAtLeast(1.0)).toFloat()
                     val animatedProgress by animateFloatAsState(progress, animationSpec = tween(600))
