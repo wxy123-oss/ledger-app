@@ -1,0 +1,117 @@
+<h2>通知解析引擎设计</h2>
+<p class="subtitle">自动记账的核心——从通知栏提取消费信息</p>
+
+<div class="mockup">
+  <div class="mockup-header">通知 → 交易 的完整流程</div>
+  <div class="mockup-body">
+    <div style="font-family: monospace; font-size: 13px; line-height: 1.8; padding: 12px; background: #1e1e2e; color: #cdd6f4; border-radius: 8px;">
+<pre style="margin:0; color: #cdd6f4;">
+  系统通知栏
+      │
+      ▼
+┌─────────────────────────────┐
+│ NotificationListenerService │  &lt;-- 系统级服务，需用户授权
+│ onNotificationPosted()      │
+└─────────────┬───────────────┘
+              │ 提取: appPackage, title, text
+              ▼
+┌─────────────────────────────┐
+│    NotificationClassifier   │  &lt;-- 根据包名快速筛选
+│    是否是支付相关通知？       │
+└─────────────┬───────────────┘
+              │ 匹配成功
+              ▼
+┌─────────────────────────────┐
+│    RuleEngine               │  &lt;-- 正则规则引擎
+│    逐条规则尝试匹配           │
+│    提取: 金额, 类型, 描述    │
+└─────────────┬───────────────┘
+              │ 解析成功
+              ▼
+┌─────────────────────────────┐
+│    TransactionCreator       │  &lt;-- 创建交易记录
+│    去重检查 (5秒内重复)       │
+│    自动匹配分类               │
+│    写入 Room 数据库           │
+└─────────────┬───────────────┘
+              │
+              ▼
+┌─────────────────────────────┐
+│  Notification (可选)         │
+│  发送本地通知: "已记录 ¥36.5" │
+└─────────────────────────────┘
+</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>规则引擎解析示例</h3>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px;">
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+      <h4 style="margin-top: 0;">微信支付通知</h4>
+      <div style="font-size: 13px; background: #1e1e2e; color: #a6e3a1; padding: 8px; border-radius: 4px; margin-bottom: 8px;">
+        微信支付 - ¥36.50<br>
+        商户：美团外卖
+      </div>
+      <div style="font-size: 13px; color: var(--muted); margin-bottom: 4px;">正则:</div>
+      <code style="font-size: 12px; background: #1e1e2e; color: #fab387; padding: 4px 6px; border-radius: 4px; display:block;">
+        微信支付.*[¥￥]\s*([\d,]+\.?\d*)
+      </code>
+      <p style="margin: 8px 0 0; font-size: 13px; color: var(--muted);">金额: 捕获组1 → 36.50 | 分类: 自动或手动</p>
+    </div>
+
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+      <h4 style="margin-top: 0;">支付宝通知</h4>
+      <div style="font-size: 13px; background: #1e1e2e; color: #a6e3a1; padding: 8px; border-radius: 4px; margin-bottom: 8px;">
+        你已成功支付 128.00 元<br>
+        收款方：星巴克
+      </div>
+      <div style="font-size: 13px; color: var(--muted); margin-bottom: 4px;">正则:</div>
+      <code style="font-size: 12px; background: #1e1e2e; color: #fab387; padding: 4px 6px; border-radius: 4px; display:block;">
+        支付\s*([\d,]+\.?\d*)\s*元
+      </code>
+      <p style="margin: 8px 0 0; font-size: 13px; color: var(--muted);">金额: 捕获组1 → 128.00 | 从商户名自动推断分类</p>
+    </div>
+
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+      <h4 style="margin-top: 0;">银行消费短信/通知</h4>
+      <div style="font-size: 13px; background: #1e1e2e; color: #a6e3a1; padding: 8px; border-radius: 4px; margin-bottom: 8px;">
+        您尾号6688卡消费 299.00元<br>
+        摘要：京东商城
+      </div>
+      <div style="font-size: 13px; color: var(--muted); margin-bottom: 4px;">正则:</div>
+      <code style="font-size: 12px; background: #1e1e2e; color: #fab387; padding: 4px 6px; border-radius: 4px; display:block;">
+        消费\s*[¥￥]?\s*([\d,]+\.?\d*)\s*元?
+      </code>
+      <p style="margin: 8px 0 0; font-size: 13px; color: var(--muted);">金额: 捕获组1 → 299.00 | 识别银行尾号</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>关键技术细节</h3>
+  <table style="width: 100%; border-collapse: collapse;">
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600; width: 180px;">去重机制</td>
+      <td style="padding: 8px 0;">同一 App + 相同金额 + 5秒内 → 视为重复，丢弃。防止 Android 同时发送多条相同通知</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">规则优先级</td>
+      <td style="padding: 8px 0;">规则有 priority 字段，高优先级先匹配。用户可自定义规则排在预置规则前</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">规则开关</td>
+      <td style="padding: 8px 0;">每条规则有 isEnabled 字段，用户可关闭不用的规则（如不用某家银行）</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">自动分类</td>
+      <td style="padding: 8px 0;">规则可指定默认 categoryId；同时维护关键字→分类映射表（"美团"→餐饮，"滴滴"→交通）</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">失败处理</td>
+      <td style="padding: 8px 0;">无法匹配的通知存入 pending_transactions 表，用户可在 App 内手动确认和分类</td>
+    </tr>
+  </table>
+</div>

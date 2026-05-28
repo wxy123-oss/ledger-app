@@ -1,0 +1,119 @@
+<h2>数据模型设计</h2>
+<p class="subtitle">Room 数据库实体关系 & 核心表结构</p>
+
+<div class="mockup">
+  <div class="mockup-header">实体关系图</div>
+  <div class="mockup-body">
+    <div style="font-family: monospace; font-size: 13px; line-height: 1.8; padding: 12px; background: #1e1e2e; color: #cdd6f4; border-radius: 8px;">
+<pre style="margin:0; color: #cdd6f4;">
+┌──────────────┐       ┌──────────────┐
+│   Category   │       │ Transaction  │
+├──────────────┤       ├──────────────┤
+│ id (PK)      │◄──────│ categoryId   │
+│ name         │       │ id (PK)      │
+│ icon         │       │ amount       │
+│ color        │       │ type (支出/收入)│
+│ type         │       │ description  │
+│ parentId     │       │ date         │
+└──────────────┘       │ source       │  (微信/支付宝/银行/手动)
+                       │ sourceApp    │  (具体App包名)
+                       └──────┬───────┘
+                              │ 1:N
+                       ┌──────┴───────┐
+                       │ Transaction  │
+                       │    Tag       │
+                       ├──────────────┤
+                       │ transactionId│
+                       │ tagId        │
+                       └──────┬───────┘
+                              │ N:1
+                       ┌──────┴───────┐
+                       │     Tag      │
+                       ├──────────────┤
+                       │ id (PK)      │
+                       │ name         │
+                       └──────────────┘
+
+┌──────────────┐       ┌──────────────────┐
+│   Budget     │       │ NotificationRule │
+├──────────────┤       ├──────────────────┤
+│ id (PK)      │       │ id (PK)          │
+│ categoryId   │       │ appPackage       │ (com.tencent.mm)
+│ amount       │       │ appName          │ (微信)
+│ period       │       │ matchPattern     │ (正则)
+│ month        │       │ amountGroup      │ (捕获组编号)
+│ year         │       │ categoryId       │ (默认分类)
+│ alertPercent │       │ typeGroup        │ (支出/收入)
+└──────────────┘       │ isEnabled        │
+                       └──────────────────┘
+</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>核心表说明</h3>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+      <h4 style="margin-top: 0;">Transaction（交易记录）</h4>
+      <p style="margin: 0; font-size: 14px; color: var(--muted);">
+        <code>amount</code>: BigDecimal 精确存储金额<br>
+        <code>type</code>: EXPENSE（支出）/ INCOME（收入）<br>
+        <code>source</code>: WECHAT / ALIPAY / BANK_CARD / MANUAL<br>
+        <code>sourceApp</code>: 来源 App 包名（如 com.tencent.mm）<br>
+        <code>date</code>: 交易时间戳（毫秒）
+      </p>
+    </div>
+
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+      <h4 style="margin-top: 0;">Category（分类）</h4>
+      <p style="margin: 0; font-size: 14px; color: var(--muted);">
+        支持两级分类（parentId 自引用）<br>
+        预设分类：餐饮、交通、购物、娱乐、住房、医疗、教育、收入、其他<br>
+        用户可自定义添加/修改
+      </p>
+    </div>
+
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+      <h4 style="margin-top: 0;">Budget（预算）</h4>
+      <p style="margin: 0; font-size: 14px; color: var(--muted);">
+        按月设置总体或分类预算<br>
+        <code>alertPercent</code>: 达到预算的 X% 时提醒（默认 80%）<br>
+        支持月度和年度两种周期
+      </p>
+    </div>
+
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+      <h4 style="margin-top: 0;">NotificationRule（通知解析规则）</h4>
+      <p style="margin: 0; font-size: 14px; color: var(--muted);">
+        每条规则匹配一个 App 的通知格式<br>
+        <code>matchPattern</code>: 正则表达式提取金额/类型<br>
+        <code>amountGroup</code>: 金额在正则中的捕获组索引<br>
+        预置微信、支付宝、常见银行APP规则
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Kotlin Entity 示例</h3>
+  <div style="font-family: monospace; font-size: 13px; line-height: 1.6; padding: 12px; background: #1e1e2e; color: #cdd6f4; border-radius: 8px;">
+<pre style="margin:0; color: #cdd6f4;">
+<span style="color: #cba6f7;">@Entity</span>(tableName = "transactions")
+<span style="color: #cba6f7;">data class</span> <span style="color: #f9e2af;">TransactionEntity</span>(
+    <span style="color: #cba6f7;">@PrimaryKey</span>(autoGenerate = <span style="color: #fab387;">true</span>)
+    <span style="color: #cba6f7;">val</span> <span style="color: #a6e3a1;">id</span>: <span style="color: #f9e2af;">Long</span> = <span style="color: #fab387;">0</span>,
+    <span style="color: #cba6f7;">val</span> <span style="color: #a6e3a1;">amount</span>: <span style="color: #f9e2af;">BigDecimal</span>,
+    <span style="color: #cba6f7;">val</span> <span style="color: #a6e3a1;">type</span>: <span style="color: #f9e2af;">TransactionType</span>,  <span style="color: #6c7086;">// EXPENSE, INCOME</span>
+    <span style="color: #cba6f7;">val</span> <span style="color: #a6e3a1;">description</span>: <span style="color: #f9e2af;">String</span>,
+    <span style="color: #cba6f7;">val</span> <span style="color: #a6e3a1;">date</span>: <span style="color: #f9e2af;">Long</span>,  <span style="color: #6c7086;">// epoch millis</span>
+    <span style="color: #cba6f7;">val</span> <span style="color: #a6e3a1;">source</span>: <span style="color: #f9e2af;">TransactionSource</span>,  <span style="color: #6c7086;">// WECHAT, ALIPAY, BANK_CARD, MANUAL</span>
+    <span style="color: #cba6f7;">val</span> <span style="color: #a6e3a1;">sourceApp</span>: <span style="color: #f9e2af;">String</span>?,
+    <span style="color: #cba6f7;">val</span> <span style="color: #a6e3a1;">categoryId</span>: <span style="color: #f9e2af;">Long</span>?,
+    <span style="color: #cba6f7;">val</span> <span style="color: #a6e3a1;">note</span>: <span style="color: #f9e2af;">String</span>?,
+    <span style="color: #cba6f7;">val</span> <span style="color: #a6e3a1;">createdAt</span>: <span style="color: #f9e2af;">Long</span>
+)
+</pre>
+  </div>
+</div>

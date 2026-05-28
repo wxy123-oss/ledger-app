@@ -1,0 +1,146 @@
+<h2>界面设计 v3 — 一本记账风格</h2>
+<p class="subtitle">极简风格，两个 Tab，预算环 + 交易流 + 快捷记账</p>
+
+<div class="mockup">
+  <div class="mockup-header">App 导航结构</div>
+  <div class="mockup-body">
+    <div style="font-family: monospace; font-size: 13px; line-height: 1.8; padding: 12px; background: #1e1e2e; color: #cdd6f4; border-radius: 8px;">
+<pre style="margin:0; color: #cdd6f4;">
+┌──────────────────────────────────────────┐
+│  Bottom Navigation:   📋 账单  |  ⚙️ 我的  │
+└──────────────────────────────────────────┘
+
+  ┌─ 账单 Tab (首页) ────────────────────┐
+  │                                       │
+  │        ┌──────────────┐               │
+  │        │    ╭────╮    │               │
+  │        │   ╱      ╲   │  预算环        │
+  │        │  │  ¥2,836 │  │  本月已花      │
+  │        │  │   /5000  │  │  剩余 ¥2,164  │
+  │        │   ╲      ╱   │               │
+  │        │    ╰────╯    │               │
+  │        └──────────────┘               │
+  │                                       │
+  │  ┌────────────────────────────────┐   │
+  │  │ + 记一笔                       │   │
+  │  │ 💬 语音  🔢 金额  🖊 备注      │   │
+  │  └────────────────────────────────┘   │
+  │                                       │
+  │  ── 5月28日 周三 ──────────────────   │
+  │                                       │
+  │  🍔  午餐                 -¥36.50     │
+  │      美团外卖 · 微信支付               │
+  │  ─────────────────────────────────    │
+  │  🚇  地铁                  -¥5.00     │
+  │      微信支付                          │
+  │  ─────────────────────────────────    │
+  │  🛒  超市购物              -¥128.00    │
+  │      盒马鲜生 · 支付宝                │
+  │  ─────────────────────────────────    │
+  │  🍜  晚餐                  -¥42.00     │
+  │      饿了么 · 微信支付                │
+  │                                       │
+  │  ── 5月27日 周二 ──────────────────   │
+  │  ...                                  │
+  └───────────────────────────────────────┘
+
+  ┌─ 我的 Tab ───────────────────────────┐
+  │                                       │
+  │  📊 统计报表                           │
+  │  ┌────────────────────────────────┐   │
+  │  │  [分类饼图]    [月度趋势图]     │   │
+  │  └────────────────────────────────┘   │
+  │                                       │
+  │  🔔 通知监听     ✅ 已开启      >     │
+  │  📋 解析规则     3条规则         >     │
+  │  🏷️  分类管理     9个分类        >     │
+  │  🎤 语音记账     已开启          >     │
+  │  💾 数据备份                    >     │
+  │  ℹ️  关于                        >     │
+  └───────────────────────────────────────┘
+</pre>
+    </div>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+  <div class="mockup">
+    <div class="mockup-header">记账入口 — 点击展开</div>
+    <div class="mockup-body">
+      <div style="font-family: monospace; font-size: 13px; line-height: 1.8; padding: 12px; background: #1e1e2e; color: #cdd6f4; border-radius: 8px;">
+<pre style="margin:0; color: #cdd6f4;">
+┌────────────────────────────┐
+│  💬 语音记账                │
+│  ────────────────────────── │
+│  🔢 金额                  │
+│  ────────────────────────── │
+│  🏷️  选择分类              │
+│  ────────────────────────── │
+│  📝 备注 (选填)            │
+│  ────────────────────────── │
+│  📅 日期 (默认今天)         │
+│  ────────────────────────── │
+│         [✓ 确认记录]        │
+└────────────────────────────┘
+</pre>
+      </div>
+      <p style="margin: 8px 0 0; font-size: 13px; color: var(--muted);">
+        键盘自动弹出，输入金额 → 选分类 → 完成。3秒记一笔。
+      </p>
+    </div>
+  </div>
+  <div class="mockup">
+    <div class="mockup-header">语音记账 — 一句话完成</div>
+    <div class="mockup-body">
+      <div style="font-family: monospace; font-size: 13px; line-height: 1.8; padding: 12px; background: #1e1e2e; color: #cdd6f4; border-radius: 8px;">
+<pre style="margin:0; color: #cdd6f4;">
+┌────────────────────────────┐
+│                            │
+│       🎤 正在听...         │
+│                            │
+│  ┌────────────────────────┐│
+│  │ "午饭花了三十六块五"   ││
+│  └────────────────────────┘│
+│                            │
+│  识别结果:                  │
+│  ┌────────────────────────┐│
+│  │ 分类: 🍔 餐饮          ││
+│  │ 金额: ¥36.50           ││
+│  │ 描述: 午饭 (可改)      ││
+│  └────────────────────────┘│
+│         [确认]  [重说]      │
+└────────────────────────────┘
+</pre>
+      </div>
+      <p style="margin: 8px 0 0; font-size: 13px; color: var(--muted);">
+        支持中文数字："三十六块五" → 36.5，"两百八" → 280
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>一本记账风格要点</h3>
+  <table style="width: 100%; border-collapse: collapse;">
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600; width: 140px;">极简配色</td>
+      <td style="padding: 8px 0;">白底为主，少量品牌色点缀，分类图标用柔和色彩区分</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">预算环</td>
+      <td style="padding: 8px 0;">首页顶部环形进度，直观展示本月支出进度，绿色→橙色→红色渐变色</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">快速记账</td>
+      <td style="padding: 8px 0;">核心是"快"，打开App → 输入金额 → 选分类 → 完成，3秒内记一笔</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">时间线列表</td>
+      <td style="padding: 8px 0;">按日期分组的时间线式列表，简洁的金额+分类+来源，去除非必要元素</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">手势操作</td>
+      <td style="padding: 8px 0;">左滑删除，长按编辑，点击查看详情</td>
+    </tr>
+  </table>
+</div>

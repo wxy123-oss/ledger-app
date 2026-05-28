@@ -1,0 +1,112 @@
+<h2>架构总览</h2>
+<p class="subtitle">MVVM + Repository 模式，按数据层、业务层、展示层清晰分层</p>
+
+<div class="mockup">
+  <div class="mockup-header">整体架构图</div>
+  <div class="mockup-body">
+    <div style="font-family: monospace; font-size: 13px; line-height: 1.8; padding: 12px; background: #1e1e2e; color: #cdd6f4; border-radius: 8px; overflow-x: auto;">
+<pre style="margin:0; color: #cdd6f4;">
+┌──────────────────────────────────────────────────┐
+│                   UI Layer                        │
+│  ┌──────────┐ ┌──────────┐ ┌───────────────┐    │
+│  │ 交易列表  │ │ 统计报表  │ │ 预算 & 设置    │    │
+│  │ (Compose) │ │ (Compose) │ │ (Compose)     │    │
+│  └────┬─────┘ └────┬─────┘ └──────┬────────┘    │
+│       │            │              │              │
+│  ┌────┴────────────┴──────────────┴──────────┐   │
+│  │            ViewModels                      │   │
+│  │  TransactionVM  StatisticsVM  BudgetVM     │   │
+│  └─────────────────┬───────────────────────┘   │   │
+├────────────────────┼────────────────────────────┤   │
+│               Domain Layer                      │   │
+│  ┌─────────────────┴───────────────────────┐   │   │
+│  │   Use Cases / Repositories (Interface)   │   │   │
+│  │   TransactionRepo    BudgetRepo         │   │   │
+│  └─────────────────┬───────────────────────┘   │   │
+├────────────────────┼────────────────────────────┤   │
+│                Data Layer                       │   │
+│  ┌─────────────────┴───────────────────────┐   │   │
+│  │   Repository Impl  +  Room DAO          │   │   │
+│  │   TransactionRepoImpl  BudgetRepoImpl   │   │   │
+│  └─────────────────┬───────────────────────┘   │   │
+│       ┌───────────┴───────────┐                │   │
+│  ┌────┴────┐            ┌────┴──────────┐     │   │
+│  │  Room   │            │ Notification  │     │   │
+│  │  (SQLite│            │  Parser       │     │   │
+│  │  Local) │            │  (规则引擎)    │     │   │
+│  └─────────┘            └──────┬────────┘     │   │
+│                                │              │   │
+│                    ┌───────────┴──────────┐    │   │
+│                    │ NotificationListener │    │   │
+│                    │ Service              │    │   │
+│                    │ (后台监听通知栏)       │    │   │
+│                    └──────────────────────┘    │   │
+└──────────────────────────────────────────────────┘
+</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>分层职责</h3>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+      <h4 style="margin-top: 0;">UI Layer</h4>
+      <p style="margin: 0; font-size: 14px; color: var(--muted);">
+        Jetpack Compose 声明式 UI<br>
+        ViewModel 管理界面状态<br>
+        使用 Navigation Compose 路由
+      </p>
+    </div>
+
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+      <h4 style="margin-top: 0;">Domain Layer</h4>
+      <p style="margin: 0; font-size: 14px; color: var(--muted);">
+        Repository 接口定义<br>
+        Use Case 封装业务逻辑<br>
+        纯 Kotlin，不依赖 Android
+      </p>
+    </div>
+
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+      <h4 style="margin-top: 0;">Data Layer</h4>
+      <p style="margin: 0; font-size: 14px; color: var(--muted);">
+        Room DAO 数据访问<br>
+        Repository 实现<br>
+        通知解析规则引擎<br>
+        NotificationListenerService
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>技术栈明细</h3>
+  <table style="width: 100%; border-collapse: collapse;">
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">UI</td>
+      <td style="padding: 8px 0;">Jetpack Compose + Material Design 3</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">导航</td>
+      <td style="padding: 8px 0;">Navigation Compose</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">数据库</td>
+      <td style="padding: 8px 0;">Room + SQLite</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">依赖注入</td>
+      <td style="padding: 8px 0;">Hilt</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">图表</td>
+      <td style="padding: 8px 0;">Vico (Compose 原生图表库)</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 8px 0; font-weight: 600;">语言</td>
+      <td style="padding: 8px 0;">Kotlin, minSdk 26 (Android 8.0)</td>
+    </tr>
+  </table>
+</div>
