@@ -2,6 +2,8 @@ package com.example.ledger.ui.add
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.speech.tts.TextToSpeech
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -23,7 +25,10 @@ import com.example.ledger.domain.model.Category
 import com.example.ledger.domain.model.TransactionType
 import com.example.ledger.ui.components.CategoryGrid
 import com.example.ledger.voice.SpeechRecognizerManager
-import com.example.ledger.voice.VoiceInputParser
+import com.example.ledger.voice.IntentEngine
+import com.example.ledger.voice.IntentResult
+import java.util.Locale
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -37,6 +42,26 @@ fun AddTransactionSheet(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+
+    var ttsInstance: TextToSpeech? = null
+    val tts = remember {
+        TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                ttsInstance?.language = Locale.CHINESE
+            }
+        }.also { ttsInstance = it }
+    }
+    DisposableEffect(Unit) { onDispose { tts.shutdown() } }
+
+    fun speak(text: String) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, null)
+        } else {
+            @Suppress("DEPRECATION")
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null)
+        }
+    }
+
     var amount by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<Category?>(null) }
     var note by remember { mutableStateOf("") }
@@ -49,26 +74,72 @@ fun AddTransactionSheet(
     val incomeCategories by viewModel.incomeCategories.collectAsState()
     val currentType by viewModel.type.collectAsState()
     val saved by viewModel.saved.collectAsState()
+    val queryResult by viewModel.queryResult.collectAsState()
+    val budgetSet by viewModel.budgetSet.collectAsState()
 
     val categories = if (currentType == TransactionType.EXPENSE) expenseCategories else incomeCategories
 
     // 语音识别
     fun startVoiceRecognition() {
+        val manager = SpeechRecognizerManager(context)
+        if (!manager.isAvailable()) {
+            Toast.makeText(context, "语音模型未就绪，请检查模型文件", Toast.LENGTH_SHORT).show()
+            return
+        }
         scope.launch {
             isListening = true
-            val manager = SpeechRecognizerManager(context)
             val text = manager.listen()
             isListening = false
-            if (text != null) {
-                val result = VoiceInputParser.parse(text)
-                result.amount?.let { amount = it.toPlainString() }
-                result.description?.let { desc ->
-                    if (desc != text) note = desc
+
+            if (text.isNullOrBlank()) {
+                Toast.makeText(context, "未识别到语音内容", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+
+            voiceText = text
+
+            when (val intent = IntentEngine.parse(text!!)) {
+                is IntentResult.AddTransaction -> {
+                    var shouldAutoSave = false
+                    intent.amount?.let { amount = it.toPlainString() }
+                    intent.category?.let { cat ->
+                        selectedCategory = categories.firstOrNull { it.name == cat }
+                    }
+                    intent.description?.let { note = it }
+
+                    if (intent.amount != null && selectedCategory != null && amount.isNotBlank()) {
+                        shouldAutoSave = true
+                    }
+
+                    if (shouldAutoSave) {
+                        viewModel.save(amount.trim(), selectedCategory!!, note.trim(), selectedDate)
+                    } else if (intent.amount == null && intent.category == null) {
+                        Toast.makeText(context, "请手动填写金额和分类", Toast.LENGTH_SHORT).show()
+                    }
                 }
-                result.categoryKeyword?.let { kw ->
-                    selectedCategory = categories.firstOrNull { it.name == kw }
+                is IntentResult.Query -> {
+                    viewModel.queryExpense(intent.timeRange, intent.category)
+                    viewModel.queryResult.first { it != null }?.let { result ->
+                        val msg = if (result.categoryName != null) {
+                            "${result.timeLabel}${result.categoryName}支出 ¥${result.totalAmount}"
+                        } else {
+                            "${result.timeLabel}共支出 ¥${result.totalAmount}"
+                        }
+                        speak(msg)
+                        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                        viewModel.clearQueryResult()
+                    }
                 }
-                voiceText = text
+                is IntentResult.SetBudget -> {
+                    viewModel.setBudget(intent.category, intent.amount)
+                    val msg = "${intent.category}预算已设为 ¥${intent.amount}"
+                    speak(msg)
+                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                }
+                is IntentResult.Unknown -> {
+                    note = text
+                    Toast.makeText(context, "请手动填写金额和分类", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -79,7 +150,17 @@ fun AddTransactionSheet(
         if (granted) startVoiceRecognition()
     }
 
-    LaunchedEffect(saved) { if (saved) onDismiss() }
+    LaunchedEffect(Unit) { viewModel.resetSavedState() }
+    LaunchedEffect(saved) {
+        if (saved) {
+            val catName = selectedCategory?.name ?: ""
+            val amt = amount
+            if (catName.isNotEmpty() && amt.isNotBlank()) {
+                speak("已记${catName} ${amt}元")
+            }
+            onDismiss()
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)
