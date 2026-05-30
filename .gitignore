@@ -10,3 +10,7 @@
 .cxx
 app/src/main/assets/*.zip
 local.properties
+
+# 大文件（>100MB），通过 setup 脚本下载
+app/src/main/assets/sensevoice/model.int8.onnx
+/sherpa-assets/
